@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alpha Business Pro | Gestão Total</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #0f111a; --bg-card: #161925; --accent: #00d4ff;
+            --text-main: #f8fafc; --text-dim: #94a3b8; --border: #2d303e; 
+            --success: #00ff88; --danger: #ff4d4d; --whatsapp: #25d366;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-main); display: flex; height: 100vh; overflow: hidden; }
+
+        /* TELA DE LOGIN (INTERFACE) */
+        #login-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle, #1a1d29 0%, #0f111a 100%);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 9999; transition: 0.5s;
+        }
+        .login-box {
+            background: var(--bg-card); padding: 40px; border-radius: 20px;
+            border: 1px solid var(--border); text-align: center; width: 90%; max-width: 400px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .login-box h2 { color: var(--accent); margin-bottom: 10px; letter-spacing: 2px; }
+        .login-box p { color: var(--text-dim); margin-bottom: 30px; font-size: 0.9rem; }
+        .login-box input { 
+            width: 100%; padding: 15px; border-radius: 10px; border: 1px solid var(--border);
+            background: var(--bg-dark); color: white; text-align: center; font-size: 1.1rem;
+            margin-bottom: 20px; outline: none; transition: 0.3s;
+        }
+        .login-box input:focus { border-color: var(--accent); box-shadow: 0 0 10px #00d4ff22; }
+        .btn-login { 
+            width: 100%; padding: 15px; border-radius: 10px; background: var(--accent);
+            color: #000; border: none; font-weight: bold; cursor: pointer; transition: 0.3s;
+        }
+        .btn-login:hover { transform: translateY(-2px); opacity: 0.9; }
+
+        /* SIDEBAR DIREITA */
+        .sidebar { width: 260px; background-color: var(--bg-card); border-left: 1px solid var(--border); display: flex; flex-direction: column; padding: 20px; order: 2; }
+        .sidebar h2 { font-size: 1.1rem; margin-bottom: 30px; color: var(--accent); text-align: center; text-transform: uppercase; letter-spacing: 2px; }
+        
+        .menu-item { 
+            padding: 14px; margin-bottom: 8px; border-radius: 10px; cursor: pointer; color: var(--text-dim); 
+            display: flex; align-items: center; gap: 12px; background: none; border: none; width: 100%; font-size: 0.95rem; transition: 0.3s;
+        }
+        .menu-item:hover { background: #1e293b; color: var(--text-main); }
+        .menu-item.active { background-color: #00d4ff15; color: var(--accent); border-right: 3px solid var(--accent); }
+
+        /* CONTEÚDO */
+        .main-content { flex: 1; padding: 30px; overflow-y: auto; order: 1; }
+        .tab-content { display: none; animation: fadeIn 0.3s ease; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .section-container { background-color: var(--bg-card); border-radius: 15px; padding: 20px; border: 1px solid var(--border); margin-top: 20px; }
+        .form-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 20px; }
+        input, select { background: var(--bg-dark); border: 1px solid var(--border); padding: 12px; border-radius: 8px; color: white; outline: none; font-size: 0.9rem; }
+        
+        .btn-add { background: var(--accent); color: var(--bg-dark); border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th { text-align: left; color: var(--text-dim); font-size: 0.75rem; padding-bottom: 10px; border-bottom: 1px solid var(--border); text-transform: uppercase; }
+        td { padding: 14px 0; border-bottom: 1px solid #1e212f; font-size: 0.9rem; }
+        .btn-zap { background: var(--whatsapp); color: #fff; padding: 5px 10px; border-radius: 5px; text-decoration: none; font-size: 0.8rem; font-weight: bold; display: inline-flex; align-items: center; gap: 5px; }
+
+        @media (max-width: 900px) {
+            body { flex-direction: column; overflow-y: auto; }
+            .sidebar { width: 100%; order: 1; height: auto; flex-direction: row; overflow-x: auto; border-left: none; border-bottom: 1px solid var(--border); padding: 10px; }
+            .sidebar h2 { display: none; }
+            .main-content { order: 2; padding: 20px; }
+        }
+    </style>
+
+    <script>
+        // --- 1. LÓGICA DE LOGIN ---
+        const CHAVE_LICENCA = "alpha2026"; 
+
+        function validarAcesso() {
+            const senhaDigitada = document.getElementById('passInput').value;
+            if (senhaDigitada === CHAVE_LICENCA) {
+                localStorage.setItem('alpha_autorizado', 'true');
+                document.getElementById('login-screen').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('login-screen').style.display = 'none';
+                }, 500);
+            } else {
+                alert("Chave de acesso incorreta!");
+            }
+        }
+
+        // --- 2. DADOS E PERSISTÊNCIA ---
+        let estoque = JSON.parse(localStorage.getItem('alpha_estoque')) || [];
+        let clientes = JSON.parse(localStorage.getItem('alpha_clientes')) || [];
+        let financeiro = JSON.parse(localStorage.getItem('alpha_fin')) || [];
+        let vendas = JSON.parse(localStorage.getItem('alpha_vendas')) || [];
+
+        function abrirAba(evt, nomeAba) {
+            let contents = document.getElementsByClassName("tab-content");
+            for (let i = 0; i < contents.length; i++) {
+                contents[i].classList.remove("active");
+                contents[i].style.display = "none";
+            }
+            let items = document.getElementsByClassName("menu-item");
+            for (let i = 0; i < items.length; i++) items[i].classList.remove("active");
+
+            const selecionada = document.getElementById(nomeAba);
+            if(selecionada) {
+                selecionada.classList.add("active");
+                selecionada.style.display = "block";
+            }
+            if(evt) evt.currentTarget.classList.add("active");
+            if(nomeAba === 'lucros') atualizarSelectProdutos();
+        }
+
+        window.onload = () => {
+            // Verifica se já está logado
+            if (localStorage.getItem('alpha_autorizado') === 'true') {
+                document.getElementById('login-screen').style.display = 'none';
+            }
+            renderEstoque();
+            renderClientes();
+            renderFinanceiro();
+            renderVendas();
+            abrirAba(null, 'resumo');
+        };
+
+        // --- 3. ESTOQUE ---
+        function addEstoque() {
+            const nome = document.getElementById('enome').value;
+            const qtd = parseInt(document.getElementById('eqtd').value);
+            if(nome && qtd) {
+                estoque.push({ nome, qtd, img: document.getElementById('eimg').value || 'https://via.placeholder.com/45' });
+                localStorage.setItem('alpha_estoque', JSON.stringify(estoque));
+                renderEstoque();
+                document.querySelectorAll('#estoque input').forEach(i => i.value = '');
+            }
+        }
+        function delEstoque(i) { estoque.splice(i, 1); localStorage.setItem('alpha_estoque', JSON.stringify(estoque)); renderEstoque(); }
+        function renderEstoque() {
+            const t = document.getElementById('tabelaEstoque');
+            t.innerHTML = '';
+            estoque.forEach((p, i) => {
+                t.innerHTML += `<tr><td><img src="${p.img}" style="width:45px; border-radius:8px;"></td><td>${p.nome}</td><td>${p.qtd} un.</td><td><button onclick="delEstoque(${i})" style="color:var(--danger); background:none; border:none; cursor:pointer;"><i class="fas fa-trash"></i></button></td></tr>`;
+            });
+            document.getElementById('countProd').innerText = estoque.length;
+        }
+
+        // --- 4. CLIENTES ---
+        function addCliente() {
+            const nome = document.getElementById('cnome').value;
+            const zap = document.getElementById('czap').value.replace(/\D/g,'');
+            if(nome && zap) {
+                clientes.push({ nome, zap });
+                localStorage.setItem('alpha_clientes', JSON.stringify(clientes));
+                renderClientes();
+                document.querySelectorAll('#clientes input').forEach(i => i.value = '');
+            }
+        }
+        function delCliente(i) { clientes.splice(i, 1); localStorage.setItem('alpha_clientes', JSON.stringify(clientes)); renderClientes(); }
+        function renderClientes() {
+            const t = document.getElementById('tabelaClientes');
+            t.innerHTML = '';
+            clientes.forEach((c, i) => {
+                const msg = window.encodeURIComponent(`Olá ${c.nome}, tudo bem?`);
+                const linkZap = `https://api.whatsapp.com/send?phone=55${c.zap}&text=${msg}`;
+                t.innerHTML += `<tr><td>${c.nome}</td><td>${c.zap}</td><td><a href="${linkZap}" target="_blank" class="btn-zap"><i class="fab fa-whatsapp"></i> Notificar</a> <button onclick="delCliente(${i})" style="color:var(--danger); background:none; border:none; cursor:pointer; margin-left:10px;"><i class="fas fa-trash"></i></button></td></tr>`;
+            });
+            document.getElementById('countCli').innerText = clientes.length;
+        }
+
+        // --- 5. FINANCEIRO ---
+        function addFin() {
+            const desc = document.getElementById('fdesc').value;
+            const fornecedor = parseFloat(document.getElementById('ffornecedor').value) || 0;
+            const frete = parseFloat(document.getElementById('ffrete').value) || 0;
+            const taxa = parseFloat(document.getElementById('ftaxa').value) || 0;
+            const outros = parseFloat(document.getElementById('foutros').value) || 0;
+            const custoTotal = fornecedor + frete + taxa + outros;
+            if(desc && fornecedor > 0) {
+                financeiro.push({ desc, totalItem: custoTotal, base: fornecedor, extras: (frete+taxa+outros) });
+                localStorage.setItem('alpha_fin', JSON.stringify(financeiro));
+                renderFinanceiro();
+                document.querySelectorAll('#financeiro input').forEach(i => i.value = '');
+            }
+        }
+        function delFin(i) { financeiro.splice(i, 1); localStorage.setItem('alpha_fin', JSON.stringify(financeiro)); renderFinanceiro(); }
+        function renderFinanceiro() {
+            const t = document.getElementById('tabelaFin');
+            let total = 0; t.innerHTML = '';
+            financeiro.forEach((f, i) => {
+                total += f.totalItem;
+                t.innerHTML += `<tr><td>${f.desc}</td><td>R$ ${f.base.toFixed(2)}</td><td>R$ ${f.extras.toFixed(2)}</td><td style="color:var(--accent); font-weight:bold;">R$ ${f.totalItem.toFixed(2)}</td><td><button onclick="delFin(${i})" style="color:var(--danger); background:none; border:none;"><i class="fas fa-times"></i></button></td></tr>`;
+            });
+            document.getElementById('valTotal').innerText = "R$ " + total.toFixed(2);
+            document.getElementById('valResumoFin').innerText = "R$ " + total.toFixed(2);
+        }
+
+        // --- 6. VENDAS ---
+        function atualizarSelectProdutos() {
+            const select = document.getElementById('vSelectProduto');
+            select.innerHTML = '<option value="">Selecione o Item</option>';
+            estoque.forEach((p, index) => {
+                select.innerHTML += `<option value="${index}">${p.nome} (Qtd: ${p.qtd})</option>`;
+            });
+        }
+        function addVenda() {
+            const idx = document.getElementById('vSelectProduto').value;
+            const preco = parseFloat(document.getElementById('vPrecoVenda').value) || 0;
+            const custo = parseFloat(document.getElementById('vCustoRef').value) || 0;
+            if(idx !== "" && preco > 0) {
+                const prod = estoque[idx];
+                if(prod.qtd <= 0) { alert("Produto Esgotado!"); return; }
+                prod.qtd -= 1;
+                vendas.push({ data: new Date().toLocaleDateString('pt-BR'), produto: prod.nome, venda: preco, lucro: (preco-custo) });
+                localStorage.setItem('alpha_estoque', JSON.stringify(estoque));
+                localStorage.setItem('alpha_vendas', JSON.stringify(vendas));
+                renderEstoque(); renderVendas(); atualizarSelectProdutos();
+                document.getElementById('vPrecoVenda').value = ''; document.getElementById('vCustoRef').value = '';
+            }
+        }
+        function delVenda(i) { vendas.splice(i, 1); localStorage.setItem('alpha_vendas', JSON.stringify(vendas)); renderVendas(); }
+        function renderVendas() {
+            const t = document.getElementById('tabelaVendas');
+            let lucro = 0; t.innerHTML = '';
+            vendas.forEach((v, i) => {
+                lucro += v.lucro;
+                t.innerHTML += `<tr><td>${v.data}</td><td>${v.produto}</td><td>R$ ${v.venda.toFixed(2)}</td><td style="color:var(--success); font-weight:bold;">R$ ${v.lucro.toFixed(2)}</td><td><button onclick="delVenda(${i})" style="color:var(--danger); background:none; border:none;"><i class="fas fa-trash-alt"></i></button></td></tr>`;
+            });
+            document.getElementById('totalLucroMensal').innerText = "R$ " + lucro.toFixed(2);
+            document.getElementById('valResumoLucro').innerText = "R$ " + lucro.toFixed(2);
+        }
+    </script>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="login-box">
+            <i class="fas fa-lock" style="font-size: 3rem; color: var(--accent); margin-bottom: 20px;"></i>
+            <h2>Alpha Pro</h2>
+            <p>Insira sua licença para continuar</p>
+            <input type="password" id="passInput" placeholder="Chave de Acesso">
+            <button class="btn-login" onclick="validarAcesso()">Acessar Painel</button>
+        </div>
+    </div>
+
+    <main class="main-content">
+        <div id="resumo" class="tab-content">
+            <h1>Painel de Controle</h1>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 20px;">
+                <div class="section-container" style="border-bottom: 4px solid var(--accent);"><h3>Produtos</h3><h2 id="countProd">0</h2></div>
+                <div class="section-container" style="border-bottom: 4px solid var(--success);"><h3>Clientes</h3><h2 id="countCli">0</h2></div>
+                <div class="section-container" style="border-bottom: 4px solid var(--danger);"><h3>Custo Total</h3><h2 id="valResumoFin">R$ 0,00</h2></div>
+                <div class="section-container" style="border-bottom: 4px solid var(--success);"><h3>Lucro Líquido</h3><h2 id="valResumoLucro">R$ 0,00</h2></div>
+            </div>
+        </div>
+
+        <div id="estoque" class="tab-content">
+            <h1>Estoque</h1>
+            <div class="section-container">
+                <div class="form-group"><input type="text" id="enome" placeholder="Produto"><input type="number" id="eqtd" placeholder="Qtd"><input type="text" id="eimg" placeholder="URL Foto"><button class="btn-add" onclick="addEstoque()">Salvar</button></div>
+                <table><thead><tr><th>Foto</th><th>Produto</th><th>Qtd</th><th>Ação</th></tr></thead><tbody id="tabelaEstoque"></tbody></table>
+            </div>
+        </div>
+
+        <div id="clientes" class="tab-content">
+            <h1>Clientes</h1>
+            <div class="section-container">
+                <div class="form-group"><input type="text" id="cnome" placeholder="Nome"><input type="text" id="czap" placeholder="WhatsApp (DDD + Número)"><button class="btn-add" onclick="addCliente()">Cadastrar</button></div>
+                <table><thead><tr><th>Nome</th><th>WhatsApp</th><th>Ação</th></tr></thead><tbody id="tabelaClientes"></tbody></table>
+            </div>
+        </div>
+
+        <div id="financeiro" class="tab-content">
+            <h1>Custo Real</h1>
+            <div class="section-container">
+                <div class="form-group"><input type="text" id="fdesc" placeholder="Produto"><input type="number" id="ffornecedor" placeholder="Fornecedor"><input type="number" id="ffrete" placeholder="Frete"><input type="number" id="ftaxa" placeholder="Taxas"><input type="number" id="foutros" placeholder="Outros"><button class="btn-add" onclick="addFin()">Calcular</button></div>
+                <table><thead><tr><th>Produto</th><th>Base</th><th>Adic.</th><th>Total</th><th>Ação</th></tr></thead><tbody id="tabelaFin"></tbody></table>
+            </div>
+            <div class="section-container"><h3>Investimento Total: <span id="valTotal">R$ 0,00</span></h3></div>
+        </div>
+
+        <div id="lucros" class="tab-content">
+            <h1>Vendas</h1>
+            <div class="section-container">
+                <div class="form-group"><select id="vSelectProduto"></select><input type="number" id="vPrecoVenda" placeholder="Venda R$"><input type="number" id="vCustoRef" placeholder="Custo R$"><button class="btn-add" onclick="addVenda()">Vender</button></div>
+                <table><thead><tr><th>Data</th><th>Produto</th><th>Venda</th><th>Lucro</th><th>Ação</th></tr></thead><tbody id="tabelaVendas"></tbody></table>
+            </div>
+            <div class="section-container"><h3>Lucro Acumulado: <span id="totalLucroMensal">R$ 0,00</span></h3></div>
+        </div>
+    </main>
+
+    <aside class="sidebar">
+        <h2>Alpha Pro</h2>
+        <button class="menu-item active" onclick="abrirAba(event, 'resumo')"><i class="fas fa-home"></i> Resumo</button>
+        <button class="menu-item" onclick="abrirAba(event, 'estoque')"><i class="fas fa-box"></i> Estoque</button>
+        <button class="menu-item" onclick="abrirAba(event, 'clientes')"><i class="fas fa-users"></i> Clientes</button>
+        <button class="menu-item" onclick="abrirAba(event, 'financeiro')"><i class="fas fa-calculator"></i> Custo Real</button>
+        <button class="menu-item" onclick="abrirAba(event, 'lucros')"><i class="fas fa-shopping-cart"></i> Vendas</button>
+        <div style="margin-top: auto; padding-top: 15px; border-top: 1px solid var(--border);"><button class="menu-item" style="color:var(--danger);" onclick="localStorage.removeItem('alpha_autorizado'); location.reload();"><i class="fas fa-power-off"></i> Sair
+        
